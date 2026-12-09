@@ -10,13 +10,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import astral_mekanism.enums.AMEUpgrade;
-import io.github.masyumero.emextras.common.content.blocktype.EMExtraFactoryType;
 import io.github.masyumero.emextras.common.registry.EMExtraBlockTypes;
 import io.github.masyumero.emextras.common.tier.EMExtraFactoryTier;
 import io.github.masyumero.emextras.common.util.EMExtraEnumUtils;
 import mekanism.api.Upgrade;
 import mekanism.common.block.attribute.AttributeUpgradeSupport;
 import mekanism.common.content.blocktype.BlockTypeTile;
+import mekanism.common.content.blocktype.FactoryType;
+import mekanism.common.util.EnumUtils;
 
 @Mixin(value = EMExtraBlockTypes.class)
 public class EMExtrasBlockTypeMixin {
@@ -46,23 +47,16 @@ public class EMExtrasBlockTypeMixin {
         astral_mekanism$addSupportedUpgrade(EMExtraBlockTypes.PRECISION_SAWMILL,
                 AMEUpgrade.COBBLESTONE_SUPPLY.getValue());
         for (EMExtraFactoryTier tier : EMExtraEnumUtils.EMEXTRA_FACTORY_TIERS) {
-            for (EMExtraFactoryType type : EMExtraEnumUtils.EMEXTRA_FACTORY_TYPES) {
-                if (type == EMExtraFactoryType.COMPRESSING
-                        || type == EMExtraFactoryType.INFUSING
-                        || type == EMExtraFactoryType.INJECTING
-                        || type == EMExtraFactoryType.PURIFYING) {
+            for (FactoryType type : EnumUtils.FACTORY_TYPES) {
+                if (type == FactoryType.COMPRESSING
+                        || type == FactoryType.INFUSING
+                        || type == FactoryType.INJECTING
+                        || type == FactoryType.PURIFYING) {
                     astral_mekanism$addSupportedUpgrade(EMExtraBlockTypes.getEMExtraFactory(tier, type),
                             AMEUpgrade.COBBLESTONE_SUPPLY.getValue(), AMEUpgrade.RADIOACTIVE_SEALING.getValue(),
                                             AMEUpgrade.AIR_INTAKE.getValue());
-                } else if (type != EMExtraFactoryType.ADVANCED_ALLOYING) {
-                    astral_mekanism$addSupportedUpgrade(EMExtraBlockTypes.getEMExtraFactory(tier, type),
-                            AMEUpgrade.COBBLESTONE_SUPPLY.getValue());
-                }
+                } 
             }
-        }
-        for (EMExtraFactoryTier tier : EMExtraEnumUtils.EMEXTRA_FACTORY_TIERS) {
-            astral_mekanism$addSupportedUpgrade(EMExtraBlockTypes.getEMExtraFactory(tier, EMExtraFactoryType.ALLOYING),
-                    AMEUpgrade.COBBLESTONE_SUPPLY.getValue());
         }
     }
 
