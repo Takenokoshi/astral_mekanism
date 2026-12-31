@@ -99,12 +99,19 @@ public class BEAppliedElectrolyticSeparator extends BEAppliedEnergizedMachine {
         MEStorage storage = getMeStorage();
         if (MekanismUtils.canFunction(this) && inputKey != null && storage != null) {
             IActionSource source = IActionSource.ofMachine(this);
-            long operations = Math.min(
-                    storage.insert(firstOutputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / firstOutputAmount,
-                    storage.insert(secondOutputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / secondOutputAmount);
-            operations = Math.min(operations,
-                    storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount);
-            operations = Math.min(operations, getSupportableOperations(storage, source));
+            // Every question goes through the whole network, so stop asking once one answer is zero
+            long operations = storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount;
+            if (operations > 0) {
+                operations = Math.min(operations,
+                        storage.insert(firstOutputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / firstOutputAmount);
+            }
+            if (operations > 0) {
+                operations = Math.min(operations,
+                        storage.insert(secondOutputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / secondOutputAmount);
+            }
+            if (operations > 0) {
+                operations = Math.min(operations, getSupportableOperations(storage, source));
+            }
             if (operations > 0) {
                 storage.extract(inputKey, operations * inputAmount, Actionable.MODULATE, source);
                 consumeEnergy(storage, source, operations);

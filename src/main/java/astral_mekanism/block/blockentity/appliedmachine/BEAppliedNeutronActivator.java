@@ -90,9 +90,12 @@ public class BEAppliedNeutronActivator extends BENetworkMekanismMachine implemen
         MEStorage storage = getMeStorage();
         if (MekanismUtils.canFunction(this) && inputKey != null && storage != null) {
             IActionSource source = IActionSource.ofMachine(this);
-            long operations = Math.min(
-                    storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount,
-                    storage.insert(outputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / outputAmount);
+            // Every question goes through the whole network, so stop asking once one answer is zero
+            long operations = storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount;
+            if (operations > 0) {
+                operations = Math.min(operations,
+                        storage.insert(outputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / outputAmount);
+            }
             if (operations > 0) {
                 storage.extract(inputKey, operations * inputAmount, Actionable.MODULATE, source);
                 storage.insert(outputKey, operations * outputAmount, Actionable.MODULATE, source);

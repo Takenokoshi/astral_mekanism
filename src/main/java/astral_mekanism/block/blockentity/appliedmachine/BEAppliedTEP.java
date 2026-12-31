@@ -120,11 +120,17 @@ public class BEAppliedTEP extends BENetworkConfigurableMachine implements IAppli
         MEStorage storage = getMeStorage();
         if (MekanismUtils.canFunction(this) && inputKey != null && storage != null) {
             IActionSource source = IActionSource.ofMachine(this);
-            long operations = Math.min(
-                    storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount,
-                    storage.insert(outputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / outputAmount);
-            operations = Math.min(operations, (long) ((heatCapacitor.getTemperature() - HeatAPI.AMBIENT_TEMP)
-                    * MekanismConfig.general.evaporationTempMultiplier.get()));
+            long operations = (long) ((heatCapacitor.getTemperature() - HeatAPI.AMBIENT_TEMP)
+                    * MekanismConfig.general.evaporationTempMultiplier.get());
+            // Every question goes through the whole network, so stop asking once one answer is zero
+            if (operations > 0) {
+                operations = Math.min(operations,
+                        storage.extract(inputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / inputAmount);
+            }
+            if (operations > 0) {
+                operations = Math.min(operations,
+                        storage.insert(outputKey, Long.MAX_VALUE, Actionable.SIMULATE, source) / outputAmount);
+            }
             if (operations > 0) {
                 storage.extract(inputKey, operations * inputAmount, Actionable.MODULATE, source);
                 storage.insert(outputKey, operations * outputAmount, Actionable.MODULATE, source);
